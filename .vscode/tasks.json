@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "LINO: iniciar servidor",
+      "detail": "Levanta backend + frontend compilado en http://localhost:4000",
+      "type": "shell",
+      "command": "npm run start",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "LINO: compilar frontend",
+      "detail": "Genera frontend/dist que sirve el backend",
+      "type": "shell",
+      "command": "npm run build",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "LINO: compilar todo e iniciar",
+      "dependsOrder": "sequence",
+      "dependsOn": ["LINO: compilar frontend", "LINO: iniciar servidor"],
+      "problemMatcher": []
+    }
+  ]
+}

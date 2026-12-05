@@ -1,0 +1,397 @@
+// LINO - Sistema Integral de Gestión Empresarial
+// Esquema relacional basado en el diagrama de clases UML del proyecto.
+// Motor: SQL Server 2025 (autenticación integrada de Windows).
+// Integridad: bajas lógicas y anulaciones controladas (NoAction), sin borrado físico en cascada.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+// ============================ USUARIOS ============================
+model Usuario {
+  id         Int      @id @default(autoincrement())
+  nombre     String   @db.NVarChar(150)
+  correo     String   @unique @db.NVarChar(255)
+  contrasena String   @db.NVarChar(255)
+  rol        String   @default("VENDEDOR") @db.NVarChar(20)
+  activo     Boolean  @default(true)
+  creadoEn   DateTime @default(now())
+
+  compras             Compra[]
+  ventas              Venta[]
+  movimientos         MovimientoStock[]
+  asientos            AsientoContable[]
+  bitacora            Bitacora[]
+  historialPrecios    HistorialPrecio[]
+  informes            Informe[]
+  clientesRegistrados Cliente[]
+  cajasApertura       CierreCaja[] @relation("CajaApertura")
+  cajasCierre         CierreCaja[] @relation("CajaCierre")
+}
+
+// ============================ INVENTARIO ============================
+model Categoria {
+  id          Int    @id @default(autoincrement())
+  nombre      String @unique @db.NVarChar(150)
+  descripcion String @default("") @db.NVarChar(500)
+
+  productos Producto[]
+}
+
+model Producto {
+  id               Int       @id @default(autoincrement())
+  codigo           String    @unique @db.NVarChar(50)
+  nombre           String    @db.NVarChar(200)
+  precio           Decimal   @db.Decimal(18, 2)
+  costo            Decimal   @default(0) @db.Decimal(18, 2)
+  stock            Int       @default(0)
+  marca            String    @default("") @db.NVarChar(100)
+  viscosidad       String    @default("") @db.NVarChar(50)
+  fechaVencimiento DateTime?
+  idCategoria      Int
+  stockMinimo      Int       @default(5)
+  stockMaximo      Int       @default(100)
+  unidadMedida     String    @default("UNIDAD") @db.NVarChar(30)
+  activo           Boolean   @default(true)
+  creadoEn         DateTime  @default(now())
+
+  categoria        Categoria           @relation(fields: [idCategoria], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  detallesCompra   DetalleCompra[]
+  detallesVenta    DetalleVenta[]
+  movimientos      MovimientoStock[]
+  alertas          AlertaStock[]
+  historialPrecios HistorialPrecio[]
+
+  @@index([idCategoria])
+  @@index([nombre])
+}
+
+model MovimientoStock {
+  id             Int      @id @default(autoincrement())
+  fecha          DateTime @default(now())
+  tipoMovimiento String   @db.NVarChar(30)
+  cantidad       Int
+  stockAnterior  Int
+  stockActual    Int
+  motivo         String   @default("") @db.NVarChar(300)
+  idProducto     Int
+  idUsuario      Int
+  idCompra       Int?
+  idVenta        Int?
+
+  producto Producto @relation(fields: [idProducto], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario  Usuario  @relation(fields: [idUsuario], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  compra   Compra?  @relation(fields: [idCompra], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  venta    Venta?   @relation(fields: [idVenta], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([idProducto])
+  @@index([fecha])
+}
+
+model AlertaStock {
+  id          Int      @id @default(autoincrement())
+  fecha       DateTime @default(now())
+  stockActual Int
+  stockMinimo Int
+  estado      String   @default("ACTIVA") @db.NVarChar(20)
+  tipo        String   @default("STOCK_BAJO") @db.NVarChar(20)
+  idProducto  Int
+
+  producto Producto @relation(fields: [idProducto], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([estado])
+}
+
+model HistorialPrecio {
+  id             Int      @id @default(autoincrement())
+  idProducto     Int
+  tipo           String   @db.NVarChar(20)
+  precioAnterior Decimal  @db.Decimal(18, 2)
+  precioNuevo    Decimal  @db.Decimal(18, 2)
+  fecha          DateTime @default(now())
+  idUsuario      Int
+
+  producto Producto @relation(fields: [idProducto], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario  Usuario  @relation(fields: [idUsuario], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+// ============================ COMPRAS ============================
+model Proveedor {
+  id        Int     @id @default(autoincrement())
+  nombre    String  @db.NVarChar(150)
+  telefono  String  @default("") @db.NVarChar(50)
+  direccion String  @default("") @db.NVarChar(300)
+  empresa   String  @default("") @db.NVarChar(150)
+  activo    Boolean @default(true)
+
+  compras Compra[]
+}
+
+model Compra {
+  id            Int      @id @default(autoincrement())
+  fecha         DateTime @default(now())
+  hora          String   @default("") @db.NVarChar(10)
+  total         Decimal  @default(0) @db.Decimal(18, 2)
+  estado        String   @default("CONFIRMADA") @db.NVarChar(20)
+  formaPago     String   @default("EFECTIVO") @db.NVarChar(20)
+  observaciones String   @default("") @db.NVarChar(500)
+  idProveedor   Int
+  idUsuario     Int
+
+  proveedor   Proveedor         @relation(fields: [idProveedor], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario     Usuario           @relation(fields: [idUsuario], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  detalles    DetalleCompra[]
+  asientos    AsientoContable[]
+  movimientos MovimientoStock[]
+
+  @@index([fecha])
+}
+
+model DetalleCompra {
+  id           Int     @id @default(autoincrement())
+  cantidad     Int
+  precioCompra Decimal @db.Decimal(18, 2)
+  subtotal     Decimal @db.Decimal(18, 2)
+  idCompra     Int
+  idProducto   Int
+
+  compra   Compra   @relation(fields: [idCompra], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  producto Producto @relation(fields: [idProducto], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([idCompra])
+}
+
+// ============================ VENTAS ============================
+model Cliente {
+  id        Int     @id @default(autoincrement())
+  nombre    String  @db.NVarChar(150)
+  nit       String  @default("") @db.NVarChar(30)
+  telefono  String  @default("") @db.NVarChar(50)
+  direccion String  @default("") @db.NVarChar(300)
+  activo    Boolean @default(true)
+  idUsuario Int?
+
+  usuario   Usuario?   @relation(fields: [idUsuario], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ventas    Venta[]
+  vehiculos Vehiculo[]
+}
+
+model Venta {
+  id              Int      @id @default(autoincrement())
+  fecha           DateTime @default(now())
+  hora            String   @default("") @db.NVarChar(10)
+  total           Decimal  @default(0) @db.Decimal(18, 2)
+  estado          String   @default("CONFIRMADA") @db.NVarChar(20)
+  metodoPago      String   @default("EFECTIVO") @db.NVarChar(20)
+  idUsuario       Int
+  idCliente       Int?
+  idCierreCaja    Int?
+  motivoAnulacion String   @default("") @db.NVarChar(500)
+
+  usuario     Usuario           @relation(fields: [idUsuario], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  cliente     Cliente?          @relation(fields: [idCliente], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  caja        CierreCaja?       @relation(fields: [idCierreCaja], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  detalles    DetalleVenta[]
+  boleto      Boleto?
+  asientos    AsientoContable[]
+  movimientos MovimientoStock[]
+
+  @@index([fecha])
+}
+
+model DetalleVenta {
+  id             Int     @id @default(autoincrement())
+  cantidad       Int
+  precioUnitario Decimal @db.Decimal(18, 2)
+  subtotal       Decimal @db.Decimal(18, 2)
+  costoUnitario  Decimal @default(0) @db.Decimal(18, 2)
+  idVenta        Int
+  idProducto     Int
+
+  venta        Venta                @relation(fields: [idVenta], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  producto     Producto             @relation(fields: [idProducto], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  aplicaciones AplicacionProducto[]
+
+  @@index([idVenta])
+}
+
+model Boleto {
+  id                Int      @id @default(autoincrement())
+  numeroComprobante String   @unique @db.NVarChar(30)
+  fechaEmision      DateTime @default(now())
+  horaEmision       String   @default("") @db.NVarChar(10)
+  estado            String   @default("EMITIDO") @db.NVarChar(20)
+  idVenta           Int      @unique
+
+  venta Venta @relation(fields: [idVenta], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+// ============================ VEHÍCULOS ============================
+model Vehiculo {
+  id                Int    @id @default(autoincrement())
+  placa             String @unique @db.NVarChar(20)
+  marca             String @default("") @db.NVarChar(80)
+  modelo            String @default("") @db.NVarChar(80)
+  anio              Int    @default(2020)
+  tipoMotor         String @default("") @db.NVarChar(50)
+  kilometrajeActual Int    @default(0)
+  idCliente         Int
+
+  cliente      Cliente              @relation(fields: [idCliente], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  aplicaciones AplicacionProducto[]
+}
+
+model AplicacionProducto {
+  id                Int      @id @default(autoincrement())
+  fecha             DateTime @default(now())
+  kilometraje       Int      @default(0)
+  cantidadUtilizada Decimal  @default(1) @db.Decimal(18, 2)
+  observaciones     String   @default("") @db.NVarChar(500)
+  idVehiculo        Int
+  idDetalleVenta    Int
+
+  vehiculo     Vehiculo     @relation(fields: [idVehiculo], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  detalleVenta DetalleVenta @relation(fields: [idDetalleVenta], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+// ============================ CONTABILIDAD ============================
+model PlanCuenta {
+  id               Int     @id @default(autoincrement())
+  codigoCuenta     String  @unique @db.NVarChar(30)
+  nombreCuenta     String  @db.NVarChar(150)
+  tipoCuenta       String  @db.NVarChar(20)
+  naturaleza       String  @db.NVarChar(20)
+  nivel            Int     @default(1)
+  idCuentaPadre    Int?
+  aceptaMovimiento Boolean @default(false)
+
+  padre    PlanCuenta?       @relation("JerarquiaCuentas", fields: [idCuentaPadre], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  hijas    PlanCuenta[]      @relation("JerarquiaCuentas")
+  detalles DetalleAsiento[]
+
+  @@index([idCuentaPadre])
+}
+
+model PeriodoContable {
+  id            Int       @id @default(autoincrement())
+  anio          Int
+  mes           Int
+  nombrePeriodo String    @db.NVarChar(80)
+  estado        String    @default("ABIERTO") @db.NVarChar(20)
+  fechaInicio   DateTime
+  fechaFin      DateTime
+  cerradoEn     DateTime?
+
+  asientos AsientoContable[]
+
+  @@unique([anio, mes])
+}
+
+model AsientoContable {
+  id              Int      @id @default(autoincrement())
+  numeroAsiento   Int
+  fechaAsiento    DateTime
+  idPeriodo       Int
+  idVenta         Int?
+  idCompra        Int?
+  tipoAsiento     String   @default("MANUAL") @db.NVarChar(30)
+  glosaGeneral    String   @db.NVarChar(500)
+  estado          String   @default("BORRADOR") @db.NVarChar(20)
+  idUsuario       Int
+  idAsientoOrigen Int?
+  motivoAnulacion String   @default("") @db.NVarChar(500)
+  creadoEn        DateTime @default(now())
+
+  periodo       PeriodoContable   @relation(fields: [idPeriodo], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  venta         Venta?            @relation(fields: [idVenta], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  compra        Compra?           @relation(fields: [idCompra], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario       Usuario           @relation(fields: [idUsuario], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  asientoOrigen AsientoContable?  @relation("Reversion", fields: [idAsientoOrigen], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reversiones   AsientoContable[] @relation("Reversion")
+  detalles      DetalleAsiento[]
+
+  @@unique([idPeriodo, numeroAsiento])
+  @@index([idVenta, tipoAsiento])
+  @@index([idCompra, tipoAsiento])
+  @@index([fechaAsiento])
+}
+
+model DetalleAsiento {
+  id         Int     @id @default(autoincrement())
+  idAsiento  Int
+  idCuenta   Int
+  glosaLinea String  @default("") @db.NVarChar(300)
+  debe       Decimal @default(0) @db.Decimal(18, 2)
+  haber      Decimal @default(0) @db.Decimal(18, 2)
+
+  asiento AsientoContable @relation(fields: [idAsiento], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  cuenta  PlanCuenta      @relation(fields: [idCuenta], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([idCuenta])
+  @@index([idAsiento])
+}
+
+// ============================ AUXILIARES ============================
+model Informe {
+  id              Int      @id @default(autoincrement())
+  tipoInforme     String   @db.NVarChar(60)
+  fechaGeneracion DateTime @default(now())
+  descripcion     String   @default("") @db.NVarChar(500)
+  parametros      String   @default("{}") @db.NVarChar(max)
+  idUsuario       Int
+
+  usuario Usuario @relation(fields: [idUsuario], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model Bitacora {
+  id          Int      @id @default(autoincrement())
+  fecha       DateTime @default(now())
+  idUsuario   Int?
+  accion      String   @db.NVarChar(60)
+  modulo      String   @db.NVarChar(60)
+  descripcion String   @default("") @db.NVarChar(500)
+  entidad     String   @default("") @db.NVarChar(60)
+  idEntidad   Int?
+
+  usuario Usuario? @relation(fields: [idUsuario], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([fecha])
+}
+
+model CierreCaja {
+  id                 Int       @id @default(autoincrement())
+  fecha              DateTime
+  estado             String    @default("ABIERTO") @db.NVarChar(20)
+  totalEfectivo      Decimal   @default(0) @db.Decimal(18, 2)
+  totalQR            Decimal   @default(0) @db.Decimal(18, 2)
+  totalTransferencia Decimal   @default(0) @db.Decimal(18, 2)
+  totalGeneral       Decimal   @default(0) @db.Decimal(18, 2)
+  fechaApertura      DateTime  @default(now())
+  fechaCierre        DateTime?
+  idUsuarioApertura  Int
+  idUsuarioCierre    Int?
+  observaciones      String    @default("") @db.NVarChar(500)
+
+  usuarioApertura Usuario  @relation("CajaApertura", fields: [idUsuarioApertura], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuarioCierre   Usuario? @relation("CajaCierre", fields: [idUsuarioCierre], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ventas          Venta[]
+}
+
+model Configuracion {
+  id                    Int    @id @default(1)
+  nombreEmpresa         String @default("Tienda de Lubricantes LINO") @db.NVarChar(150)
+  direccion             String @default("Av. Principal #123, Santa Cruz de la Sierra") @db.NVarChar(300)
+  telefono              String @default("+591 700-00000") @db.NVarChar(50)
+  nit                   String @default("0000000000") @db.NVarChar(30)
+  ciudad                String @default("Santa Cruz de la Sierra, Bolivia") @db.NVarChar(150)
+  moneda                String @default("Bolivianos") @db.NVarChar(50)
+  simboloMoneda         String @default("Bs") @db.NVarChar(10)
+  diasAlertaVencimiento Int    @default(30)
+  metodoValoracion      String @default("COSTO_PROMEDIO_PONDERADO") @db.NVarChar(50)
+  mensajeComprobante    String @default("Comprobante interno de venta - no constituye factura fiscal") @db.NVarChar(300)
+}

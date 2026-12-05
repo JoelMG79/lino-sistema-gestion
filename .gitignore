@@ -1,0 +1,22 @@
+# Dependencias y compilados (se regeneran con npm install / npm run build)
+node_modules/
+frontend/dist/
+backend/dist/
+deploy-monster/
+
+# Secretos y configuracion local
+.env
+.env.*
+!.env.example
+
+# Herramientas y registros
+tools/cloudflared.exe
+tools/*.log
+*.log
+logs/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+.vscode/*.log

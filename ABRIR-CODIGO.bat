@@ -1,0 +1,2 @@
+@echo off
+start "" "C:\Users\Usuario\AppData\Local\Programs\Microsoft VS Code\Code.exe" "C:\Users\Usuario\OneDrive\Documentos\Proyecto predeterminado\lino" "C:\Users\Usuario\OneDrive\Documentos\Proyecto predeterminado\lino\backend\prisma\schema.prisma" "C:\Users\Usuario\OneDrive\Documentos\Proyecto predeterminado\lino\backend\prisma\esquema.sql" "C:\Users\Usuario\OneDrive\Documentos\Proyecto predeterminado\lino\backend\prisma\seed.ts"
