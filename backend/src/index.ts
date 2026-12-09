@@ -1,7 +1,10 @@
 import { app } from "./app.js";
 import { prisma } from "./lib/prisma.js";
 
-const PORT = Number(process.env.PORT ?? 4000);
+// En IISNode, PORT puede ser un named pipe (no numerico); en local es un puerto.
+const PORT = process.env.PORT && !/^\d+$/.test(process.env.PORT)
+  ? process.env.PORT
+  : Number(process.env.PORT ?? 4000);
 
 async function main() {
   // Asegura la fila de configuración inicial

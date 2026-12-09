@@ -51,29 +51,44 @@ $prismaDest = Join-Path $deploy "node_modules\.prisma"
 if (Test-Path $prismaDest) { Remove-Item $prismaDest -Recurse -Force }
 Copy-Item $prismaSrc $prismaDest -Recurse
 
-# 7) web.config para IIS / httpPlatformHandler
+# 7) web.config para IISNode (MonsterASP.NET)
 $webConfig = @'
 <?xml version="1.0" encoding="utf-8"?>
 <configuration>
   <system.webServer>
+    <httpErrors existingResponse="PassThrough" />
     <handlers>
-      <add name="httpPlatformHandler" path="*" verb="*" modules="httpPlatformHandler" resourceType="Unspecified" />
+      <add name="iisnode" path="server.cjs" verb="*" modules="iisnode" />
     </handlers>
-    <httpPlatform processPath="node" arguments=".\backend\dist\index.js"
-                  startupTimeLimit="120" startupRetryCount="10"
-                  stdoutLogEnabled="true" stdoutLogFile=".\logs\node">
-      <environmentVariables>
-        <environmentVariable name="PORT" value="%HTTP_PLATFORM_PORT%" />
-        <environmentVariable name="NODE_ENV" value="production" />
-        <!-- Reemplazar con los datos reales de MonsterASP.NET -->
-        <environmentVariable name="DATABASE_URL" value="PEGAR_AQUI_CADENA_PRISMA_SQLSERVER" />
-        <environmentVariable name="JWT_SECRET" value="PEGAR_AQUI_UN_SECRETO_LARGO_Y_ALEATORIO" />
-      </environmentVariables>
-    </httpPlatform>
+    <rewrite>
+      <rules>
+        <rule name="LINO" stopProcessing="true">
+          <match url="/*" />
+          <action type="Rewrite" url="server.cjs" />
+        </rule>
+      </rules>
+    </rewrite>
+    <iisnode loggingEnabled="true" logDirectory="logs" devErrorsEnabled="false" />
   </system.webServer>
 </configuration>
 '@
 Set-Content -Path (Join-Path $deploy "web.config") -Value $webConfig -Encoding UTF8
+
+# 7b) Arranque Node: carga variables y luego importa el backend compilado.
+# Reemplazar los valores antes de subir a MonsterASP.NET.
+$serverCjs = @'
+// Arranque para IISNode (MonsterASP.NET).
+// IISNode entrega el puerto/pipeline en process.env.PORT.
+process.env.NODE_ENV = "production";
+process.env.DATABASE_URL = "PEGAR_AQUI_CADENA_PRISMA_SQLSERVER";
+process.env.JWT_SECRET = "PEGAR_AQUI_UN_SECRETO_LARGO_Y_ALEATORIO";
+
+import("./backend/dist/index.js").catch((error) => {
+  console.error("LINO no pudo iniciar:", error);
+  process.exit(1);
+});
+'@
+Set-Content -Path (Join-Path $deploy "server.cjs") -Value $serverCjs -Encoding UTF8
 
 # 8) Plantilla de variables para pruebas locales
 $envExample = @'

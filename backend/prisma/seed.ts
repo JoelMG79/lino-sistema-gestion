@@ -6,7 +6,10 @@ import { crearAsiento, CUENTAS } from "../src/services/contabilidad.js";
 import { cerrarCaja } from "../src/services/caja.js";
 import { mismoDia } from "../src/lib/utils.js";
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({
+  // El servidor MSSQL remoto tarda mas que el local; evita timeouts de transaccion.
+  transactionOptions: { maxWait: 20000, timeout: 60000 },
+});
 const hoy = new Date();
 const dia = (offset: number, h = 10, m = 0) => new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + offset, h, m, 0);
 

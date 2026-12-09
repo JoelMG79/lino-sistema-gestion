@@ -62,6 +62,25 @@ Scripts en la carpeta `lino/`:
 
 ---
 
+## ☁️ Despliegue en MonsterASP.NET (Node.js + MSSQL)
+
+El paquete de producción se genera con:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\crear-paquete-monster.ps1
+```
+
+Ese comando crea `deploy-monster/` con el backend compilado, el frontend, `node_modules` de producción, `server.cjs` y `web.config` para **IISNode**. Antes de subirlo, edita `deploy-monster/server.cjs` y reemplaza:
+
+- `DATABASE_URL`: cadena Prisma de SQL Server (`sqlserver://...`); si la contraseña tiene caracteres especiales, escríbela entre llaves `{...}`.
+- `JWT_SECRET`: secreto largo y aleatorio.
+
+Luego sube **todo** el contenido de `deploy-monster/` a `/wwwroot` del sitio (FTP/SFTP o el Administrador de archivos de MonsterASP, que también permite subir un ZIP y descomprimirlo). El sitio queda disponible en `https://tiendadelubricanteslino.runasp.net`.
+
+> `deploy-monster/` y los ZIP están en `.gitignore` porque contienen secretos y dependencias. No los subas al repositorio.
+
+---
+
 ## 🔧 Instalación inicial (solo la primera vez)
 
 Requisitos: Node.js 20+, SQL Server 2025 (autenticación integrada de Windows).
