@@ -4,61 +4,37 @@ Sistema web completo en español para **Tienda de Lubricantes LINO** (Santa Cruz
 
 ---
 
-## 🌍 Acceso público (túnel Cloudflare)
+## 🌍 Acceso al sistema
 
-El sistema puede abrirse desde cualquier lugar del mundo con una URL HTTPS sin abrir puertos en el router:
+La versión en producción está publicada en **MonsterASP.NET** y funciona aunque la laptop esté apagada:
 
-```bat
-cd lino
-tools\cloudflared.exe tunnel --url http://localhost:4000 --no-autoupdate --protocol http2
-```
+### **http://tiendadelubricanteslino.runasp.net**
 
-Cloudflare imprime una URL aleatoria tipo `https://xxxx-xxxx.trycloudflare.com` que funciona mientras:
-1. la laptop esté encendida,
-2. el servidor LINO esté corriendo (`INICIAR-LINO.bat`),
-3. el túnel siga activo.
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `admin@lino.com` | `LinoAdmin2026` | Administrador |
+| `vendedor@lino.com` | `LinoVendedor2026` | Vendedor |
 
-**La URL cambia cada vez que se reinicia el túnel** (modo rápido gratuito). Para una URL fija se necesita una cuenta gratuita de Cloudflare y un dominio (túnel nombrado).
+> En el plan Free de MonsterASP, HTTPS se activa abriendo un ticket de soporte desde el panel (ver la sección de despliegue).
 
-Seguridad aplicada antes de publicar: credenciales por defecto reemplazadas, botones de demo eliminados del login, contraseñas con hash bcrypt y permisos verificados en backend (vendedor → 403 en contabilidad).
-
-### Control manual desde el escritorio
-
-Tienes tres iconos en tu escritorio, para no depender de OpenCode ni de nadie más:
-
-| Icono | Qué hace |
-|---|---|
-| **LINO - ENCENDER** | Arranca SQL Server si hace falta, levanta servidor + túnel nuevos, espera a que la URL responda de verdad, la guarda en `LINO-URL.txt` en el escritorio y abre el navegador. |
-| **LINO - APAGAR** | Detiene el túnel y el servidor web. **No** apaga SQL Server (sigue listo como servicio de Windows). |
-| **LINO - VER URL** | Abre en el navegador la URL pública vigente, leyéndola del log. |
-
-Además, el acceso `LINO - Servidor.lnk` en Inicio ya ejecuta `INICIAR-PUBLICO.bat` al iniciar sesión, así que normalmente **no tienes que hacer nada**: al encender la laptop el sistema y el túnel arrancan solos. Usa los iconos solo si quieres apagarlo o reiniciarlo a mano.
-
-> La laptop hace de servidor: debe quedar encendida, con internet y sin suspensión. Al apagarla o reiniciar el túnel, la URL cambia; la vigente está siempre en `tools\cloudflared.log` y en `LINO-URL.txt`.
+Seguridad aplicada: contraseñas con hash bcrypt, JWT y permisos verificados en el backend (vendedor → 403 en contabilidad).
 
 ---
 
-## 🚀 Uso diario (sin OpenCode)
+## 🚀 Uso local (desarrollo)
 
-El backend sirve **toda la aplicación** (interfaz + API) en un solo puerto. **Ya dejé instalado el inicio automático**: al iniciar sesión en Windows aparece una ventana negra "LINO - Servidor" y solo tienes que abrir:
+Para trabajar en tu PC, el backend sirve **toda la aplicación** (interfaz + API) en un solo puerto:
 
-### **http://localhost:4000**
+```bash
+cd backend
+npm run dev
+```
 
-- **No cierres esa ventana** mientras uses el sistema. Para detenerlo, ciérrala o pulsa `Ctrl+C`.
-- Los procesos iniciados desde OpenCode mueren al cerrarse la sesión; los scripts de abajo corren por tu cuenta y sobreviven a eso.
-- La laptop debe seguir encendida (y no en suspensión) y el servicio de SQL Server activo.
+Abre **http://localhost:4000**. Requiere SQL Server local activo y la base `lino` creada (`npx prisma db push` + `npm run db:seed`).
 
-Scripts en la carpeta `lino/`:
-
-| Script | Para qué sirve |
-|---|---|
-| `INICIAR-LINO.bat` | Doble clic: arranca el sistema si no está corriendo |
-| `INSTALAR-AUTO.bat` | Reinstala el arranque automático al iniciar sesión |
-| `DESINSTALAR-AUTO.bat` | Quita el arranque automático |
+> Los scripts de arranque automático (`INICIAR-LINO.bat`, `INSTALAR-AUTO.bat`, `DESINSTALAR-AUTO.bat`) y el túnel Cloudflare se eliminaron porque el sistema ya está alojado en MonsterASP y no necesita la laptop encendida.
 
 > Si compilas cambios nuevos del frontend, ejecuta `npm run build` en `frontend/` (el backend sirve lo que esté en `frontend/dist`).
-
-**Acceso desde otro equipo de la misma red:** abre `http://<IP-de-tu-laptop>:4000` (ej. `http://192.168.1.15:4000`). Si no conecta, habilita el puerto 4000 en el Firewall de Windows. Para acceder desde internet usa una VPN como Tailscale o un túnel (Cloudflare Tunnel / ngrok); no expongas el puerto directamente a internet.
 
 ---
 
