@@ -75,7 +75,9 @@ Ese comando crea `deploy-monster/` con el backend compilado, el frontend, `node_
 - `DATABASE_URL`: cadena Prisma de SQL Server (`sqlserver://...`); si la contraseña tiene caracteres especiales, escríbela entre llaves `{...}`.
 - `JWT_SECRET`: secreto largo y aleatorio.
 
-Luego sube **todo** el contenido de `deploy-monster/` a `/wwwroot` del sitio (FTP/SFTP o el Administrador de archivos de MonsterASP, que también permite subir un ZIP y descomprimirlo). El sitio queda disponible en `https://tiendadelubricanteslino.runasp.net`.
+Luego sube **todo** el contenido de `deploy-monster/` a `/wwwroot` del sitio (FTP/SFTP o el Administrador de archivos de MonsterASP, que también permite subir un ZIP y descomprimirlo). El sitio queda disponible en `http://tiendadelubricanteslino.runasp.net`.
+
+> En el plan Free, HTTPS no se activa solo: después de publicar el sitio hay que abrir un ticket de soporte en el panel de MonsterASP y pedir la activación de HTTPS para el subdominio.
 
 > `deploy-monster/` y los ZIP están en `.gitignore` porque contienen secretos y dependencias. No los subas al repositorio.
 
@@ -92,7 +94,7 @@ npm install
 npx prisma db push
 
 # 2. Datos de demostración (productos, compras, ventas, asientos, alertas…)
-npm run seed
+npm run db:seed
 
 # 3. API (puerto 4000)
 npm run dev
