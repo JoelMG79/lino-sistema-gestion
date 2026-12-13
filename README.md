@@ -27,7 +27,15 @@ npm run dev
 
 Abre **http://localhost:4000**. Requiere SQL Server local activo y la base `lino` creada (`npx prisma db push` + `npm run db:seed`).
 
-> Los scripts de arranque automático (`INICIAR-LINO.bat`, `INSTALAR-AUTO.bat`, `DESINSTALAR-AUTO.bat`) y el túnel Cloudflare se eliminaron porque el sistema ya está alojado en MonsterASP y no necesita la laptop encendida.
+### Arranque local
+
+| Script | Para qué sirve |
+|---|---|
+| `INICIAR-LINO.bat` | Arranca el servidor local en una sola ventana |
+| `INSTALAR-AUTO.bat` | Instala el arranque automático al iniciar sesión |
+| `DESINSTALAR-AUTO.bat` | Quita el arranque automático |
+
+> El arranque automático abre una sola ventana minimizada. No usa túnel ni expone la PC a internet; el sistema publicado sigue siendo el de MonsterASP.
 
 > Si compilas cambios nuevos del frontend, ejecuta `npm run build` en `frontend/` (el backend sirve lo que esté en `frontend/dist`).
 
