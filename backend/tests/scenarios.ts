@@ -3,6 +3,8 @@
  * Ejecutar con el servidor corriendo: npm test
  */
 const BASE = "http://localhost:4000/api";
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "AdminDemo2026!";
+const VENDEDOR_PASSWORD = process.env.SEED_VENDEDOR_PASSWORD ?? "VendedorDemo2026!";
 let tokenAdmin = "", tokenVendedor = "";
 let pasadas = 0, fallidas = 0;
 
@@ -28,9 +30,9 @@ async function main() {
   console.log("\n=== LINO · Pruebas de escenarios ===\n");
 
   // Login
-  const la = await api("POST", "/auth/login", { correo: "admin@lino.com", contrasena: "LinoAdmin2026" }, "");
+  const la = await api("POST", "/auth/login", { correo: "admin@lino.com", contrasena: ADMIN_PASSWORD }, "");
   tokenAdmin = la.data.token;
-  const lv = await api("POST", "/auth/login", { correo: "vendedor@lino.com", contrasena: "LinoVendedor2026" }, "");
+  const lv = await api("POST", "/auth/login", { correo: "vendedor@lino.com", contrasena: VENDEDOR_PASSWORD }, "");
   tokenVendedor = lv.data.token;
   check("Login administrador y vendedor", !!tokenAdmin && !!tokenVendedor);
 

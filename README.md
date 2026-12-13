@@ -6,14 +6,9 @@ Sistema web completo en español para **Tienda de Lubricantes LINO** (Santa Cruz
 
 ## 🌍 Acceso al sistema
 
-La versión en producción está publicada en **MonsterASP.NET** y funciona aunque la laptop esté apagada:
+La versión en producción está publicada en **MonsterASP.NET** y funciona aunque la laptop esté apagada.
 
-### **http://tiendadelubricanteslino.runasp.net**
-
-| Usuario | Contraseña | Rol |
-|---|---|---|
-| `admin@lino.com` | `LinoAdmin2026` | Administrador |
-| `vendedor@lino.com` | `LinoVendedor2026` | Vendedor |
+> La URL real y las credenciales de producción no se incluyen en este repositorio público. Se entregan por separado.
 
 > En el plan Free de MonsterASP, HTTPS se activa abriendo un ticket de soporte desde el panel (ver la sección de despliegue).
 
@@ -51,7 +46,7 @@ Ese comando crea `deploy-monster/` con el backend compilado, el frontend, `node_
 - `DATABASE_URL`: cadena Prisma de SQL Server (`sqlserver://...`); si la contraseña tiene caracteres especiales, escríbela entre llaves `{...}`.
 - `JWT_SECRET`: secreto largo y aleatorio.
 
-Luego sube **todo** el contenido de `deploy-monster/` a `/wwwroot` del sitio (FTP/SFTP o el Administrador de archivos de MonsterASP, que también permite subir un ZIP y descomprimirlo). El sitio queda disponible en `http://tiendadelubricanteslino.runasp.net`.
+Luego sube **todo** el contenido de `deploy-monster/` a `/wwwroot` del sitio (FTP/SFTP o el Administrador de archivos de MonsterASP, que también permite subir un ZIP y descomprimirlo). El sitio queda disponible en la URL del subdominio que hayas configurado, por ejemplo `https://TU-SITIO.runasp.net`.
 
 > En el plan Free, HTTPS no se activa solo: después de publicar el sitio hay que abrir un ticket de soporte en el panel de MonsterASP y pedir la activación de HTTPS para el subdominio.
 
@@ -85,12 +80,14 @@ Abrir **http://localhost:5173**
 
 ### Credenciales de demostración
 
-| Rol | Correo | Contraseña | Acceso |
-|---|---|---|---|
-| Administrador | `admin@lino.com` | `LinoAdmin2026` | Los 24 módulos |
-| Vendedor | `vendedor@lino.com` | `LinoVendedor2026` | Dashboard, productos (ver), POS, clientes, boletos, vehículos, aplicaciones |
+El seed crea dos usuarios de demostración:
 
-> Credenciales cambiadas para publicar el sistema. La pantalla de login **no** muestra botones de acceso rápido: las credenciales no aparecen en la interfaz. Guárdalas en un lugar seguro.
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@lino.com` | `SEED_ADMIN_PASSWORD` (por defecto `AdminDemo2026!`) |
+| Vendedor | `vendedor@lino.com` | `SEED_VENDEDOR_PASSWORD` (por defecto `VendedorDemo2026!`) |
+
+> En local puedes definir estas variables en `backend/.env` antes de ejecutar el seed. En producción se usan credenciales distintas y no se publican en este repositorio. La pantalla de login no muestra botones de acceso rápido.
 
 ### Pruebas automatizadas (con la API corriendo)
 

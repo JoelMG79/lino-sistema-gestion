@@ -13,6 +13,10 @@ const prisma = new PrismaClient({
 const hoy = new Date();
 const dia = (offset: number, h = 10, m = 0) => new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + offset, h, m, 0);
 
+// Credenciales de demostracion. En local/produccion se pueden sobrescribir con variables de entorno.
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "AdminDemo2026!";
+const VENDEDOR_PASSWORD = process.env.SEED_VENDEDOR_PASSWORD ?? "VendedorDemo2026!";
+
 async function limpiar() {
   await prisma.aplicacionProducto.deleteMany();
   await prisma.detalleAsiento.deleteMany();
@@ -46,9 +50,9 @@ async function main() {
   await prisma.configuracion.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
 
   // ---------------- USUARIOS ----------------
-  const admin = await prisma.usuario.create({ data: { nombre: "Administrador LINO", correo: "admin@lino.com", contrasena: await bcrypt.hash("LinoAdmin2026", 10), rol: "ADMINISTRADOR" } });
-  const vendedor = await prisma.usuario.create({ data: { nombre: "Carlos Mendoza (Vendedor)", correo: "vendedor@lino.com", contrasena: await bcrypt.hash("LinoVendedor2026", 10), rol: "VENDEDOR" } });
-  console.log("Usuarios creados: admin@lino.com / LinoAdmin2026 · vendedor@lino.com / LinoVendedor2026");
+  const admin = await prisma.usuario.create({ data: { nombre: "Administrador LINO", correo: "admin@lino.com", contrasena: await bcrypt.hash(ADMIN_PASSWORD, 10), rol: "ADMINISTRADOR" } });
+  const vendedor = await prisma.usuario.create({ data: { nombre: "Carlos Mendoza (Vendedor)", correo: "vendedor@lino.com", contrasena: await bcrypt.hash(VENDEDOR_PASSWORD, 10), rol: "VENDEDOR" } });
+  console.log(`Usuarios creados: admin@lino.com / ${ADMIN_PASSWORD} · vendedor@lino.com / ${VENDEDOR_PASSWORD}`);
 
   // ---------------- CATEGORÍAS ----------------
   const cats = ["Aceites para motor", "Aceites para transmisión", "Grasas", "Refrigerantes", "Filtros", "Aditivos", "Líquidos automotrices"];
