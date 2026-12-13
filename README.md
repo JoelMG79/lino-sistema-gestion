@@ -32,8 +32,9 @@ Abre **http://localhost:4000**. Requiere SQL Server local activo y la base `lino
 | Script | Para qué sirve |
 |---|---|
 | `INICIAR-LINO.bat` | Arranca el servidor local en una sola ventana |
-| `INSTALAR-AUTO.bat` | Instala el arranque automático al iniciar sesión |
 | `DESINSTALAR-AUTO.bat` | Quita el arranque automático |
+| `ABRIR-CODIGO.bat` | Abre el proyecto en Visual Studio Code |
+| `ABRIR-SSMS.bat` | Abre SQL Server Management Studio |
 
 > El arranque automático abre una sola ventana minimizada. No usa túnel ni expone la PC a internet; el sistema publicado sigue siendo el de MonsterASP.
 
